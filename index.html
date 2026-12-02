@@ -163,7 +163,7 @@ function draw(){$(hdr()+(S.role=="user"?userView():adminView())+modal()+(S.toast
  const logbook=document.getElementById("logbook-summary");if(logbook)logbook.textContent=S.log||"-";
  const reason=document.getElementById("leave-reason");if(reason)reason.textContent=todayLeave()?.reason||""}
 const sp={};
-const OFFICE={title:"Medan, Sumatera Utara, Indonesia",addr:"Jl Raya Pelabuhan, Medan Belawan, Medan, Sumatera Utara 20412, Indonesia",lat:3.781819,lon:98.688635};
+const SAMPLE_LOC={title:"Lokasi contoh (data simulasi)",lat:-6.2,lon:106.8};
 const weekdayFormat=new Intl.DateTimeFormat("id-ID",{weekday:"long"});
 function stampDate(n,hh,mi){const p=v=>String(v).padStart(2,"0"),o=-n.getTimezoneOffset(),ao=Math.abs(o);
  return `${weekdayFormat.format(n)}, ${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()} ${p(hh%12||12)}:${p(mi)} ${hh>=12?"PM":"AM"} GMT${o<0?"-":"+"}${p(Math.floor(ao/60))}.${p(ao%60)}`}
@@ -193,7 +193,7 @@ function sample(i,jam,st){const k=i+jam;if(sp[k])return sp[k];const W=720,H=900,
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"hsl("+h+",35%,70%)");g.addColorStop(1,"hsl("+h+",40%,40%)");x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(W/2,300,120,0,7);x.fill();x.beginPath();x.ellipse(W/2,690,220,190,0,0,7);x.fill();
  const [hh,mi]=jam.split(":").map(Number),wfo=st=="WFO",d=i*.0007;
- drawStamp(x,W,H,{badge:"Pelindo Absensi",title:OFFICE.title,addr:wfo?OFFICE.addr:"Alamat rumah peserta (contoh), Medan, Sumatera Utara, Indonesia",lat:OFFICE.lat+(wfo?0:.03+d),lon:OFFICE.lon-(wfo?0:.05+d),date:stampDate(new Date(),hh,mi),note:`Absen Masuk · ${NM[i]} · ${st} · contoh`,map:null});
+ drawStamp(x,W,H,{badge:"Pelindo Absensi",title:SAMPLE_LOC.title,addr:"Bukan lokasi asli. Foto absen sungguhan memakai GPS perangkat peserta.",lat:SAMPLE_LOC.lat+(wfo?0:.03+d),lon:SAMPLE_LOC.lon+(wfo?0:.05+d),date:stampDate(new Date(),hh,mi),note:`Absen Masuk · ${NM[i]} · ${st} · contoh`,map:null});
  return sp[k]=c.toDataURL("image/jpeg",.8)}
 function loadTile(url){return new Promise(resolve=>{const img=new Image();img.crossOrigin="anonymous";const t=setTimeout(()=>resolve(null),8000);
  img.onload=()=>{clearTimeout(t);resolve(img)};img.onerror=()=>{clearTimeout(t);resolve(null)};img.src=url})}
