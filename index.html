@@ -11,7 +11,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,textarea,select{font:inherit;color:inherit}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--card);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--bl),var(--pr)) 1}
-.lg{display:flex;gap:10px;align-items:center}.lg img{display:block;flex:none;object-fit:contain;border-radius:50%;background:#fff}
+.lg{display:flex;gap:10px;align-items:center}.lg img{display:block;flex:none;height:36px;width:auto;max-width:52vw;object-fit:contain}
 .lg b{display:block;line-height:1.1;background:linear-gradient(90deg,var(--bl),var(--pr));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:18px;letter-spacing:.5px}.lg small{font-size:9px;color:var(--mu);letter-spacing:1.5px}
 .chip{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);background:var(--bg);border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;font-size:13px}
 .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--bl),var(--pr));color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
@@ -104,7 +104,7 @@ const exRek=m=>[BL[m],[["Peserta","Divisi","WFO","WFH",SICK_LEAVE,"Hari penuh","
 const exGaji=m=>[BL[m],[["Peserta","Jarak alamat KTP","Hari dihitung","Tarif/hari","Gaji kehadiran","Uang kos","Uang transport","Total diterima"]].concat(NM.map((n,i)=>{const p=pay(i,m);return[n,distanceLabel(isFar(i)),p.s.dv,S.tarif,p.g,p.k,p.transport,p.t]}))];
 const all=f=>[...Array(12).keys()].map(f);
 const msel=()=>`<select onchange="S.m=+this.value;draw()">${BL.map((b,i)=>`<option value="${i}" ${S.m==i?"selected":""}>${b} 2025</option>`).join("")}</select>`;
-function hdr(){return `<header><div class="lg"><img src="/assets/pelindo-multi-terminal.png" width="48" height="48" alt="Pelindo Multi Terminal"><div><b>PELINDO</b><small>ABSENSI MAGENTA</small></div></div><div class="chip" onclick="S.role=S.role=='user'?'admin':'user';draw()"><div class="av">${S.role=='user'?'AR':'AD'}</div><span>${S.role=='user'?'Aulia · Peserta':'Admin'} ⇄</span></div></header>`}
+function hdr(){return `<header><div class="lg"><img src="/assets/pelindo-logo-horizontal.png" width="170" height="36" alt="Pelindo Multi Terminal"></div><div class="chip" onclick="S.role=S.role=='user'?'admin':'user';draw()"><div class="av">${S.role=='user'?'AR':'AD'}</div><span>${S.role=='user'?'Aulia · Peserta':'Admin'} ⇄</span></div></header>`}
 function userView(){let b="";const leave=todayLeave();
  if(S.tab=="absen"){const a=tm(S.tin),c=tm(S.tout),v=nilai(a,c);
   b+=`<div class="sub">${tgl()}</div><h1>Selamat pagi, Aulia</h1>`;
