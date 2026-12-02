@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pelindo Absensi Magenta</title>
+<link rel="icon" type="image/png" href="/assets/pelindo-multi-terminal.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f4f9;--card:#fff;--tx:#14122b;--mu:#6b6885;--bd:#e5e2ef;--pr:#0d4c9a;--bl:#00a6e0;--prs:#e7f1fc;--ok:#15803d;--warn:#b45309;--bad:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1322;--card:#121c31;--tx:#eaf0fa;--mu:#9aa9c4;--bd:#243350;--prs:#14284a;--pr:#5aa9f5;--bl:#38bdf8;--ok:#4ade80;--warn:#fbbf24;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--card);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--bl),var(--pr)) 1}
+.lg{display:flex;gap:10px;align-items:center}.lg img{display:block;flex:none;object-fit:contain;border-radius:50%;background:#fff}
+.lg b{display:block;line-height:1.1;background:linear-gradient(90deg,var(--bl),var(--pr));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:18px;letter-spacing:.5px}.lg small{font-size:9px;color:var(--mu);letter-spacing:1.5px}
+.chip{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);background:var(--bg);border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--bl),var(--pr));color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+main{max-width:520px;margin:0 auto;padding:18px 16px 90px}.adm main{max-width:1040px;padding-bottom:40px}
+h1{font-size:25px;margin:2px 0 12px}.sub{color:var(--pr);font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1.5px solid var(--bd);border-radius:12px;padding:12px;background:var(--card);cursor:pointer;text-align:left}
+.opt.on{border-color:var(--pr);background:var(--prs)}.opt small{display:block;color:var(--mu)}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(90deg,var(--bl),var(--pr));color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
+.btn.alt{background:var(--prs);color:var(--pr)}.btn.sm{width:auto;margin:0;padding:8px 14px;font-size:13px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.ok{background:linear-gradient(135deg,#15803d,#0d9488);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}.ok h2{margin:2px 0 4px}.ok small{opacity:.9;letter-spacing:1px;font-size:11px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}.kv small{display:block;font-size:12px;letter-spacing:0}
+textarea,input,select{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:9px;margin:4px 0 10px}
+select{width:auto;margin:0}textarea{min-height:90px;resize:vertical}label{font-size:13px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;text-align:left}button.stat{cursor:pointer}button.stat:hover{border-color:var(--pr)}
+.stat b{font-size:26px;display:block}.stat small{color:var(--mu)}
+.payroll-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.75rem),1fr))}
+.payroll-stats .stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.payroll-stats .stat b{margin-top:auto;font-size:1.1875rem;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.payroll-stats .stat-total b{color:var(--pr)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd)}
+.tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--prs);color:var(--pr);white-space:nowrap}.tag.w{background:rgba(180,83,9,.15);color:var(--warn)}.tag.b{background:rgba(220,38,38,.13);color:var(--bad)}.tag.g{background:rgba(21,128,61,.14);color:var(--ok)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+nav.bot button{flex:1;border:0;background:none;color:var(--mu);padding:8px;font-size:12px;cursor:pointer}nav.bot .on{color:var(--pr);font-weight:700}
+.side{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.side button{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:7px 14px;cursor:pointer}.side .on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mu);font-weight:600;text-align:left}th,td{padding:8px;border-top:1px solid var(--bd);white-space:nowrap}td input{width:76px;margin:0;padding:5px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:20}.modal .card{max-width:440px;width:100%;margin:0;max-height:80vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:30}
+.sw{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}.sw h1{margin:0}.note{font-size:12.5px;color:var(--mu);background:var(--prs);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.cam-media{margin:10px 0;border-radius:12px;overflow:hidden;background:#14122b}.cam-media video,.cam-media img{width:100%;max-height:45vh;object-fit:contain;display:block}.cam-status{margin-top:10px;overflow-wrap:anywhere}.cam-status a{color:var(--pr)}.f{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.distance{display:inline-flex;gap:4px}.distance button{border:1px solid var(--bd);border-radius:8px;background:var(--bg);cursor:pointer;padding:6px 8px}.distance button[aria-pressed="true"]{border-color:var(--pr);background:var(--prs);color:var(--pr);font-weight:700}.distance button:disabled{cursor:default}
+.fixed-date{margin:4px 0 14px;padding:9px 12px;border-radius:10px;background:var(--prs);color:var(--pr);font-weight:600}.leave-reason{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}
+.transport-dialog{width:min(440px,calc(100% - 32px));max-height:85vh;margin:auto;color:var(--tx)}.transport-dialog::backdrop{background:rgba(0,0,0,.5)}.transport-dialog h2{margin:0 0 8px}.transport-dialog .row{justify-content:flex-start;cursor:pointer}.transport-dialog input{width:auto;margin:0;accent-color:var(--pr)}.transport-dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+</style></head>
+<body><div id="app"></div>
+<script>
+const NM=["Aulia Rahman","Nadia Putri","Rizky Maulana","Dewi Lestari","Fajar Nugraha","Siti Nurhaliza","Bagas Pratama","Citra Maharani","Andika Saputra","Putri Ayuningtyas"];
+const DV=["Teknologi Informasi","Keuangan","Operasional","Hukum","Kemitraan","Legal","Teknologi Informasi","Keuangan","Operasional","SDM"];
+const BL=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const TRANSPORT=800000;
+const SICK_LEAVE="Izin Sakit";
+let S={role:"user",tab:"absen",adm:"hari",loc:"WFO",step:0,log:"",izinSakit:null,modal:"",toast:"",m:5,tin:"07:52",tout:"17:06",tarif:100000,kos:500000,jarak:[120,15,250,8,40,180,22,105,60,95],distance:{},transport:{},lock:{},sim:"",simOut:"",fm:null,fp:null};
+try{const x=JSON.parse(localStorage.getItem("pln2")||"null");if(x)Object.assign(S,x)}catch(e){}
+const dateFormat=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"});
+const tgl=()=>dateFormat.format(new Date());
+const todayLeave=()=>S.izinSakit?.date===tgl()?S.izinSakit:null;
+const isFar=i=>S.distance[i]??(S.jarak[i]>=100);
+const distanceLabel=far=>far?"≥ 100 km":"< 100 km";
+const sessionLocks=new Set();
+const isLocked=month=>Boolean(S.lock[month])||sessionLocks.has(month);
+const save=()=>{try{localStorage.setItem("pln2",JSON.stringify({step:S.step,loc:S.loc,jarak:S.jarak,tarif:S.tarif,kos:S.kos,lock:S.lock,tin:S.tin,tout:S.tout,log:S.log}))}catch(e){}};
+const $=h=>document.getElementById("app").innerHTML=h;
+let toastTimer;
+const toast=t=>{clearTimeout(toastTimer);S.toast=t;draw();toastTimer=setTimeout(()=>{S.toast="";document.querySelector(".toast")?.remove()},2400)};
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const tm=s=>{const p=(s||"0:0").split(":");return +p[0]*60+ +p[1]};
+const mm=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+const nilai=(a,b)=>a>=480?0:b<1020?.5:1;
+const nl=v=>v==1?"1 hari":v==.5?"½ hari":"0";
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cache={};
+function days(i,m){const k=i+"-"+m;if(cache[k])return cache[k];const r=rng(i*97+m*13+7),o=[],n=new Date(2025,m+1,0).getDate();
+ for(let d=1;d<=n;d++){if(m==5&&d>24)break;const w=new Date(2025,m,d).getDay();if(!w||w==6)continue;const x=r();let st,a=0,b=0;
+  if(x<.05)st=SICK_LEAVE;else{st=r()<.3?"WFH":"WFO";a=r()<.82?430+Math.floor(r()*49):480+Math.floor(r()*30);b=r()<.85?1020+Math.floor(r()*40):960+Math.floor(r()*50)}
+  o.push({d,w:["Min","Sen","Sel","Rab","Kam","Jum","Sab"][w],st,a,b,v:a?nilai(a,b):0})}return cache[k]=o}
+function sm(i,m){const D=days(i,m),c=s=>D.filter(x=>x.st==s).length;return{wfo:c("WFO"),wfh:c("WFH"),skt:c(SICK_LEAVE),pen:D.filter(x=>x.v==1).length,set:D.filter(x=>x.v==.5).length,tdk:D.filter(x=>x.a&&!x.v).length,dv:D.reduce((t,x)=>t+x.v,0)}}
+function pay(i,m){const s=sm(i,m),g=s.dv*S.tarif,k=isFar(i)&&s.dv>0?S.kos:0,transport=S.transport[m]?.includes(i)?TRANSPORT:0;return{s,g,k,transport,t:g+k+transport}}
+function today(){const T=[todayLeave()?[SICK_LEAVE,"-"]:S.step>=1?[S.loc,S.tin]:null,["WFH","08:02"],["WFO","08:17"],[SICK_LEAVE,"-"],["WFO","07:55"],["WFO","07:49"],null,["WFH","07:58"],null,null];
+ return NM.map((n,i)=>{const t=T[i];return{n,dv:DV[i],st:t?t[0]:"Belum",jam:t?t[1]:"-"}})}
+function submitLeave(event){event.preventDefault();const reason=event.currentTarget.elements.reason.value.trim();if(!reason||todayLeave())return;
+ S.izinSakit={date:tgl(),reason};S.tab="absen";toast("Izin sakit tercatat dalam simulasi")}
+function setDistance(index,far){if(isLocked(S.m)||isFar(index)===far)return;
+ S.distance[index]=far;draw();document.getElementById(`distance-${index}-${far}`)?.focus()}
+function distanceButtons(index,locked){return `<div class="distance" role="group" aria-label="Jarak alamat KTP ${NM[index]}">${[false,true].map(far=>`<button type="button" id="distance-${index}-${far}" aria-pressed="${isFar(index)===far}" ${locked?"disabled":""} onclick="setDistance(${index},${far})">${distanceLabel(far).replace("<","&lt;")}</button>`).join("")}</div>`}
+function saveTransport(event){event.preventDefault();if(isLocked(S.m))return;
+ const form=event.currentTarget;
+ S.transport[S.m]=new FormData(form).getAll("participant").map(Number);
+ form.closest("dialog").close();toast("Uang transport diperbarui");document.getElementById("edit-transport")?.focus()}
+function transportDialog(month){return `<dialog id="transport-dialog" class="card transport-dialog" aria-labelledby="transport-title"><h2 id="transport-title">Uang transport</h2><div class="note"><b>${BL[month]} 2025 · ${rp(TRANSPORT)} per peserta</b><br>Centang peserta yang masa magangnya akan berakhir. Hapus centang untuk membatalkan.</div><form onsubmit="saveTransport(event)">${NM.map((name,index)=>`<label class="row"><input type="checkbox" name="participant" value="${index}" ${S.transport[month]?.includes(index)?"checked":""}>${name}</label>`).join("")}<div class="actions"><button type="button" class="btn sm alt" onclick="this.closest('dialog').close()">Batal</button><button class="btn sm" type="submit">Simpan pilihan</button></div></form></dialog>`}
+async function xl(name,sheets){let dl=null;try{dl=await claude.use("downloads")}catch(e){}
+ if(typeof XLSX=="undefined"){toast("Export Excel tidak tersedia (library belum termuat)");return}
+ const wb=XLSX.utils.book_new();sheets.forEach(s=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s[1]),s[0]));
+ const bl=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})]);
+ if(dl){try{await dl.save({filename:name,data:bl});toast("File Excel siap disimpan")}catch(e){toast("Export dibatalkan")}return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("File Excel diunduh")}
+const exUser=m=>[BL[m],[["Tanggal","Hari","Status / Lokasi","Masuk","Pulang","Nilai hari"]].concat(days(0,m).map(x=>[x.d+" "+BL[m]+" 2025",x.w,x.st,x.a?mm(x.a):"-",x.b?mm(x.b):"-",x.v]))];
+const exRek=m=>[BL[m],[["Peserta","Divisi","WFO","WFH",SICK_LEAVE,"Hari penuh","Setengah hari","Hadir tapi tidak dihitung","Hari dihitung"]].concat(NM.map((n,i)=>{const s=sm(i,m);return[n,DV[i],s.wfo,s.wfh,s.skt,s.pen,s.set,s.tdk,s.dv]}))];
+const exGaji=m=>[BL[m],[["Peserta","Jarak alamat KTP","Hari dihitung","Tarif/hari","Gaji kehadiran","Uang kos","Uang transport","Total diterima"]].concat(NM.map((n,i)=>{const p=pay(i,m);return[n,distanceLabel(isFar(i)),p.s.dv,S.tarif,p.g,p.k,p.transport,p.t]}))];
+const all=f=>[...Array(12).keys()].map(f);
+const msel=()=>`<select onchange="S.m=+this.value;draw()">${BL.map((b,i)=>`<option value="${i}" ${S.m==i?"selected":""}>${b} 2025</option>`).join("")}</select>`;
+function hdr(){return `<header><div class="lg"><img src="/assets/pelindo-multi-terminal.png" width="48" height="48" alt="Pelindo Multi Terminal"><div><b>PELINDO</b><small>ABSENSI MAGENTA</small></div></div><div class="chip" onclick="S.role=S.role=='user'?'admin':'user';draw()"><div class="av">${S.role=='user'?'AR':'AD'}</div><span>${S.role=='user'?'Aulia · Peserta':'Admin'} ⇄</span></div></header>`}
+function userView(){let b="";const leave=todayLeave();
+ if(S.tab=="absen"){const a=tm(S.tin),c=tm(S.tout),v=nilai(a,c);
+  b+=`<div class="sub">${tgl()}</div><h1>Selamat pagi, Aulia</h1>`;
+  if(leave)b+=`<div class="ok"><small>STATUS HARI INI</small><h2>Izin sakit tercatat</h2>Pengajuan ini hanya berlaku untuk hari ini dalam simulasi.</div>`;
+  else{
+  if(S.step==0)b+=`<div class="card"><label>PILIH LOKASI KERJA</label><div class="opts" style="margin-top:6px">${["WFO","WFH"].map(l=>`<button class="opt ${S.loc==l?'on':''}" onclick="S.loc='${l}';draw()"><b>${l}</b><small>${l=="WFO"?"Di kantor":"Dari rumah"}</small></button>`).join("")}</div>
+  <div class="note" style="margin-top:12px">${S.loc=="WFO"?"Kantor Pusat Pelindo. ":"Absen WFH: logbook wajib diisi saat absen pulang. "}Aktifkan layanan lokasi perangkat dan izinkan akses lokasi saat absen. Koordinat dicatat pada foto.</div>
+  <label>Jam uji masuk (opsional)</label><input type="time" value="${S.sim}" onchange="S.sim=this.value;save()"><div class="note">Kosongkan untuk memakai jam sebenarnya. Isi hanya untuk mencoba aturan gaji.</div>
+  <div class="note">Gaji dihitung jika masuk <b>sebelum 08:00</b> dan pulang <b>minimal 17:00</b>. Pulang lebih awal = ½ hari.</div>
+  <button class="btn" onclick="openCam('masuk')">Cek lokasi & absen masuk</button></div>`;
+  if(S.step>=1)b+=`<div class="ok"><small>${S.step==3?"KEHADIRAN HARI INI":"ABSEN MASUK"}</small><h2>${S.step==3?"Absensi hari ini lengkap":"Absen masuk tersimpan"}</h2>${S.step==3?"Masuk, pulang, dan logbook tercatat.":"Kamu absen masuk pukul "+S.tin+" WIB."}<div class="kv"><div><small>Jam masuk</small><b>${S.tin}</b></div><div><small>Jam pulang</small><b>${S.step==3?S.tout:"-"}</b></div><div><small>Pola kerja</small><b>${S.loc}</b></div><div><small>Nilai gaji hari ini</small><b>${S.step==3?nl(v):a>=480?"Terlambat (0)":"Menunggu pulang"}</b></div></div></div>`;
+  if(S.step>=1)b+=ph();
+  if(S.step==1)b+=`<button class="btn" onclick="S.step=2;draw()">⏱ Absen pulang & isi logbook</button>`;
+  if(S.step==2)b+=`<div class="card"><label>Jam uji pulang (opsional)</label><input type="time" value="${S.simOut}" onchange="S.simOut=this.value;save()"><label>Logbook kegiatan *</label><textarea placeholder="Tuliskan kegiatan dan hasil pekerjaan hari ini..." oninput="S.log=this.value;document.getElementById('bp').disabled=!this.value.trim()">${S.log}</textarea><button id="bp" class="btn" ${S.log.trim()?"":"disabled"} onclick="openCam('pulang')">Cek lokasi & absen pulang</button></div>`;
+  if(S.step==3)b+=`<div class="card"><label>Logbook hari ini</label><p id="logbook-summary"></p></div>`;
+  if(S.step>0)b+=`<button class="btn alt" onclick="S.step=0;S.log='';S.fm=S.fp=null;save();draw()">Reset data contoh</button>`}}
+ if(S.tab=="rekap"){const D=days(0,S.m),s=sm(0,S.m);
+  b+=`<div class="sub">Kehadiran saya</div><div class="sw"><h1>Rekap bulanan</h1>${msel()}</div><div class="stats">${[[s.wfo,"Hadir WFO"],[s.wfh,"Hadir WFH"],[s.skt,SICK_LEAVE],[s.dv,"Hari dihitung gaji"]].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join("")}</div>
+  <div class="f" style="margin-bottom:12px"><button class="btn sm" onclick='xl("Rekap-Aulia-${BL[S.m]}-2025.xlsx",[exUser(S.m)])'>⬇ Export Excel bulan ini</button><button class="btn sm alt" onclick='xl("Rekap-Aulia-2025.xlsx",all(exUser))'>⬇ Export setahun</button></div>
+  <div class="card"><b>Riwayat kehadiran · ${BL[S.m]}</b>${D.slice().reverse().map(x=>`<div class="row"><div><b>${x.d}</b> ${x.w}<br><small style="color:var(--mu)">${x.a?mm(x.a)+" - "+mm(x.b):"-"}</small></div><div><span class="tag ${x.st===SICK_LEAVE?"b":""}">${x.st}</span> <span class="tag ${x.v==1?"g":x.v?"w":"b"}">${nl(x.v)}</span></div></div>`).join("")}</div>`}
+ if(S.tab=="izin")b+=`<div class="sub">Ketidakhadiran</div><h1>Pengajuan izin sakit</h1><div class="card"><b>Tanggal pengajuan</b><div class="fixed-date">${tgl()} · WIB</div>${leave?'<div class="note">Izin sakit hari ini sudah tercatat dalam simulasi.</div><b>Alasan</b><p id="leave-reason" class="leave-reason"></p>':`<div class="note">Izin sakit hanya dapat diajukan untuk hari ini. Gunakan alasan contoh; data tidak dikirim ke admin sungguhan.</div><form onsubmit="submitLeave(event)"><label for="leave-input">Alasan *</label><textarea id="leave-input" name="reason" required maxlength="500" placeholder="Tulis alasan izin sakit…" oninput="this.setCustomValidity(this.value.trim()?'':'Isi alasan izin sakit.')"></textarea><button class="btn" type="submit">Kirim pengajuan</button></form>`}</div>`;
+ return `<main>${b}</main><nav class="bot">${[["absen","🏠 Absen"],["rekap","📅 Rekap"],["izin","Izin Sakit"]].map(x=>`<button class="${S.tab==x[0]?'on':''}" onclick="S.tab='${x[0]}';draw()">${x[1]}</button>`).join("")}</nav>`}
+function adminView(){const TD=today(),H=TD.filter(x=>x.st=="WFO"||x.st=="WFH"),leave=todayLeave();
+ let b=`<div class="side">${[["hari","Hari ini"],["rekap","Rekap bulanan"],["gaji","Rekap gaji"]].map(x=>`<button class="${S.adm==x[0]?'on':''}" onclick="S.adm='${x[0]}';draw()">${x[1]}</button>`).join("")}</div>`;
+ if(S.adm=="hari")b+=`<div class="sub">${tgl()}</div><h1>Kehadiran peserta</h1><div class="stats">${[["Hadir",H.length,"hadir"],["WFO",TD.filter(x=>x.st=="WFO").length,"WFO"],["WFH",TD.filter(x=>x.st=="WFH").length,"WFH"],["Belum absen",TD.filter(x=>x.st=="Belum").length,"Belum"]].map(x=>`<button class="stat" onclick="S.modal='${x[2]}';draw()"><b>${x[1]}</b><small>${x[0]} · lihat nama →</small></button>`).join("")}</div>
+ <div class="card"><b>Aktivitas hari ini</b><div class="tw"><table><tr><th>Peserta</th><th>Status</th><th>Jam masuk</th><th>Gaji hari ini</th><th>Foto</th></tr>${TD.map((p,index)=>`<tr><td><b>${p.n}</b><br><small style="color:var(--mu)">${p.dv}</small></td><td><span class="tag ${p.st=="Belum"||p.st===SICK_LEAVE?"b":""}">${p.st}</span>${index===0&&leave?'<small id="leave-reason" class="leave-reason" style="display:block;max-width:200px"></small>':""}</td><td>${p.jam}</td><td>${p.st=="WFO"||p.st=="WFH"?(tm(p.jam)<480?'<span class="tag g">Dihitung</span>':'<span class="tag w">Telat · tidak dihitung</span>'):"-"}</td><td>${p.st=="WFO"||p.st=="WFH"?'<button class="tag" style="border:0;cursor:pointer" onclick="S.modal=\'foto'+index+'\';draw()">Lihat foto</button>':"-"}</td></tr>`).join("")}</table></div></div>`;
+ if(S.adm=="rekap")b+=`<div class="sw"><h1>Rekap bulanan</h1><div class="f">${msel()}<button class="btn sm" onclick='xl("Rekap-Peserta-${BL[S.m]}-2025.xlsx",[exRek(S.m)])'>⬇ Export bulan ini</button><button class="btn sm alt" onclick='xl("Rekap-Peserta-2025.xlsx",all(exRek))'>⬇ Export Jan–Des</button></div></div><div class="card tw"><table><tr><th>Peserta</th><th>WFO</th><th>WFH</th><th>Izin Sakit</th><th>Hari penuh</th><th>½ hari</th><th>Telat</th><th>Dihitung</th></tr>${NM.map((n,i)=>{const s=sm(i,S.m);return`<tr><td><b>${n}</b></td><td>${s.wfo}</td><td>${s.wfh}</td><td>${s.skt}</td><td>${s.pen}</td><td>${s.set}</td><td>${s.tdk}</td><td><b>${s.dv} hari</b></td></tr>`}).join("")}</table></div>`;
+ if(S.adm=="gaji"){const R=NM.map((n,i)=>pay(i,S.m)),L=isLocked(S.m);
+  b+=`<div class="sw"><h1>Rekap gaji ${L?'<span class="tag">Terkunci</span>':'<span class="tag w">Draf</span>'}</h1><div class="f">${msel()}<button class="btn sm" onclick='xl("Gaji-${BL[S.m]}-2025.xlsx",[exGaji(S.m)])'>⬇ Export bulan ini</button><button class="btn sm alt" onclick='xl("Gaji-2025.xlsx",all(exGaji))'>⬇ Export Jan–Des</button></div></div>
+  <div class="note"><b>Aturan:</b> masuk sebelum 08:00 dan pulang minimal 17:00 = 1 hari. Pulang sebelum 17:00 = ½ hari (gaji setengah). Masuk 08:00 atau lebih = tidak dihitung. <b>Uang kos</b> untuk peserta dengan alamat KTP ≥ 100 km dari kantor.</div>
+  <div class="f" style="margin-bottom:12px"><label>Tarif/hari <input type="number" style="width:120px" value="${S.tarif}" onchange="S.tarif=+this.value;save();draw()"></label><label>Uang kos/bulan <input type="number" style="width:120px" value="${S.kos}" onchange="S.kos=+this.value;save();draw()"></label><button id="edit-transport" class="btn sm" aria-haspopup="dialog" ${L?"disabled":""} onclick="document.getElementById('transport-dialog').showModal()">+ Uang Transport</button><button class="btn sm alt" ${L?"disabled":""} onclick="sessionLocks.add(S.m);toast('Periode dikunci untuk sesi ini')">Kunci periode</button></div>
+  <div class="note">Dalam simulasi, pilihan uang transport, kategori jarak, dan penguncian baru hanya berlaku sampai halaman dimuat ulang.</div>
+  <div class="stats payroll-stats"><div class="stat"><small>Total hari dihitung</small><b>${R.reduce((a,r)=>a+r.s.dv,0)}</b></div><div class="stat"><small>Total gaji kehadiran</small><b>${rp(R.reduce((a,r)=>a+r.g,0))}</b></div><div class="stat"><small>Total uang kos</small><b>${rp(R.reduce((a,r)=>a+r.k,0))}</b></div><div class="stat"><small>Total uang transport</small><b>${rp(R.reduce((a,r)=>a+r.transport,0))}</b></div><div class="stat stat-total"><small>Total dibayarkan</small><b>${rp(R.reduce((a,r)=>a+r.t,0))}</b></div></div>
+  <div class="card tw"><table><tr><th>Peserta</th><th>Jarak alamat KTP</th><th>Penuh</th><th>½ hari</th><th>Tdk dihitung</th><th>Hari dihitung</th><th>Gaji kehadiran</th><th>Uang kos</th><th>Uang transport</th><th>Total</th></tr>${NM.map((n,i)=>{const p=R[i];return`<tr><td><b>${n}</b></td><td>${distanceButtons(i,L)}</td><td>${p.s.pen}</td><td>${p.s.set}</td><td>${p.s.tdk}</td><td>${p.s.dv}</td><td>${rp(p.g)}</td><td>${p.k?'<span class="tag g">'+rp(p.k)+"</span>":"-"}</td><td>${p.transport?rp(p.transport):"-"}</td><td><b>${rp(p.t)}</b></td></tr>`}).join("")}</table></div>${transportDialog(S.m)}`}
+ return `<main>${b}</main>`}
+const ph=()=>(S.fm||S.fp)?`<div class="card"><div class="opts">${S.fm?`<div><label>Foto masuk</label><img alt="Foto masuk" src="${S.fm}" style="width:100%;border-radius:10px"></div>`:""}${S.fp?`<div><label>Foto pulang</label><img alt="Foto pulang" src="${S.fp}" style="width:100%;border-radius:10px"></div>`:""}</div></div>`:"";
+function modal(){if(!S.modal)return"";if(S.modal.startsWith("foto")){const i=+S.modal.slice(4),p=today()[i],real=i==0&&S.fm,img=real?S.fm:sample(i,p.jam,p.st);return `<div class="modal" onclick="S.modal='';draw()"><div class="card" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px">Foto absen masuk · ${NM[i]}</h3><img alt="Foto absen" src="${img}" style="width:100%;border-radius:10px">${i==0&&S.fp?`<label>Foto pulang</label><img alt="Foto pulang" src="${S.fp}" style="width:100%;border-radius:10px">`:""}${real?"":'<div class="note" style="margin-top:10px">Foto contoh untuk data simulasi.</div>'}<button class="btn alt" onclick="S.modal='';draw()">Tutup</button></div></div>`}const TD=today(),k=S.modal,L=TD.filter(x=>k=="hadir"?x.st=="WFO"||x.st=="WFH":x.st==k),t={hadir:"yang sudah hadir",WFO:"hadir WFO",WFH:"hadir WFH",Belum:"belum absen"}[k];
+ return `<div class="modal" onclick="S.modal='';draw()"><div class="card" onclick="event.stopPropagation()"><h3 style="margin:0 0 4px">${L.length} peserta ${t}</h3><small style="color:var(--mu)">Per ${tgl()}</small>${L.map(p=>`<div class="row"><div><b>${p.n}</b><br><small style="color:var(--mu)">${p.dv}</small></div><span class="tag ${p.st=="Belum"?"b":""}">${p.st=="Belum"?"Belum absen":p.st+" · "+p.jam}</span></div>`).join("")||"<p>Tidak ada.</p>"}<button class="btn alt" onclick="S.modal='';draw()">Tutup</button></div></div>`}
+function draw(){$(hdr()+(S.role=="user"?userView():adminView())+modal()+(S.toast?`<div class="toast" role="status">${S.toast}</div>`:""));document.body.className=S.role=="admin"?"adm":"";
+ const logbook=document.getElementById("logbook-summary");if(logbook)logbook.textContent=S.log||"-";
+ const reason=document.getElementById("leave-reason");if(reason)reason.textContent=todayLeave()?.reason||""}
+const sp={};
+function sample(i,jam,st){const k=i+jam;if(sp[k])return sp[k];const c=document.createElement("canvas");c.width=480;c.height=600;const x=c.getContext("2d"),h=(i*47)%360;
+ const g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,"hsl("+h+",35%,70%)");g.addColorStop(1,"hsl("+h+",40%,40%)");x.fillStyle=g;x.fillRect(0,0,480,600);
+ x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(240,230,80,0,7);x.fill();x.beginPath();x.ellipse(240,470,150,130,0,0,7);x.fill();
+ const g2=x.createLinearGradient(0,430,0,600);g2.addColorStop(0,"rgba(0,0,0,0)");g2.addColorStop(1,"rgba(0,0,0,.8)");x.fillStyle=g2;x.fillRect(0,430,480,170);
+ x.fillStyle="#fff";x.font="700 40px system-ui,sans-serif";x.fillText(jam+":00 WIB",16,508);x.font="500 15px system-ui,sans-serif";x.fillText(tgl(),16,532);
+ x.fillText("📍 "+(st=="WFO"?"WFO · Kantor Pusat Pelindo":"WFH")+" · contoh",16,554);x.font="700 15px system-ui,sans-serif";x.fillText(NM[i]+" · Absen Masuk",16,578);
+ return sp[k]=c.toDataURL("image/jpeg",.8)}
+let cam=null;
+const gtxt=coords=>coords.latitude.toFixed(5)+", "+coords.longitude.toFixed(5)+" (±"+Math.round(coords.accuracy)+" m)";
+function getGeo(){const session=cam;if(!session||session.coords||session.geoStatus==="loading")return;
+ const fail=(message,openTab=false)=>{if(cam!==session)return;session.geoStatus="error";session.geoMessage=message;session.openTab=openTab;camUI()};
+ if(!window.isSecureContext){fail("Akses lokasi memerlukan HTTPS. Buka aplikasi melalui alamat yang dimulai dengan https://.");return}
+ const framed=window.self!==window.top,policy=document.permissionsPolicy||document.featurePolicy;
+ if(policy?.allowsFeature?.("geolocation")===false){fail("Akses lokasi diblokir di tampilan ini.",framed);return}
+ if(!navigator.geolocation){fail("Browser ini tidak mendukung akses lokasi. Coba buka aplikasi di browser lain.",framed);return}
+ session.geoStatus="loading";session.geoMessage="Mencari lokasi perangkat… Pilih Izinkan jika browser meminta akses lokasi.";session.openTab=false;camUI();
+ const request=highAccuracy=>navigator.geolocation.getCurrentPosition(position=>{
+  if(cam!==session)return;
+  session.coords=position.coords;session.geoStatus="ready";session.cameraMessage="Membuka kamera…";camUI();startCamera(session);
+ },error=>{
+  if(cam!==session)return;
+  if(error.code===1){fail("Izin lokasi ditolak atau diblokir. Izinkan Lokasi di pengaturan situs browser, lalu coba lagi.",framed);return}
+  if(highAccuracy){request(false);return}
+  fail(error.code===3?"Pencarian lokasi terlalu lama. Pastikan layanan lokasi perangkat aktif, lalu coba lagi.":"Lokasi perangkat tidak ditemukan. Aktifkan layanan lokasi, periksa koneksi, lalu coba lagi.",framed);
+ },{timeout:highAccuracy?12000:10000,maximumAge:0,enableHighAccuracy:highAccuracy});
+ request(true)}
+function snap(src,session){const w0=src.videoWidth||src.naturalWidth,h0=src.videoHeight||src.naturalHeight,sc=Math.min(1,960/w0),w=Math.round(w0*sc),h=Math.round(h0*sc);
+ const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0,w,h);
+ const sim=session.kind=="masuk"?S.sim:S.simOut,n=new Date();let hh=n.getHours(),mi=n.getMinutes();const ss=n.getSeconds();if(sim){const q=sim.split(":");hh=+q[0];mi=+q[1]}
+ const hm=String(hh).padStart(2,"0")+":"+String(mi).padStart(2,"0"),k=w/480,g=x.createLinearGradient(0,h-170*k,0,h);
+ g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.8)");x.fillStyle=g;x.fillRect(0,h-170*k,w,170*k);
+ x.fillStyle="#fff";x.font="700 "+40*k+"px system-ui,sans-serif";x.fillText(hm+":"+String(ss).padStart(2,"0")+" WIB",16*k,h-92*k);
+ x.font="500 "+15*k+"px system-ui,sans-serif";x.fillText(tgl(),16*k,h-68*k);
+ x.fillText("📍 "+(S.loc=="WFO"?"WFO · Kantor Pusat Pelindo":"WFH")+" · "+gtxt(session.coords),16*k,h-46*k,w-32*k);
+ x.font="700 "+15*k+"px system-ui,sans-serif";x.fillText(NM[0]+" · Absen "+(session.kind=="masuk"?"Masuk":"Pulang"),16*k,h-22*k);
+ return{url:c.toDataURL("image/jpeg",.85),hm}}
+function camUI(){if(!cam)return;
+ const {element,kind,coords,geoStatus,geoMessage,openTab,stream,shot,cameraMessage}=cam;
+ element.innerHTML=`<div class="card"><b>Absen ${kind} · foto + lokasi + waktu</b>
+ <div class="note cam-status" role="${geoStatus==="error"?"alert":"status"}">${coords?"Lokasi ditemukan: "+gtxt(coords):geoMessage}${openTab?`<br><a href="./" target="_blank" rel="noopener">Buka aplikasi di tab baru</a>`:""}</div>
+ ${geoStatus==="error"?`<button class="btn" onclick="getGeo()">Coba lagi lokasi</button>`:""}
+ ${coords?(shot?`<div class="cam-media"><img alt="Hasil foto absen" src="${shot.url}"></div><button class="btn" onclick="useShot()">Gunakan foto & simpan absen</button><button class="btn alt" onclick="cam.shot=null;camUI()">Ulangi foto</button>`:
+ `${stream?`<div class="cam-media"><video id="cv" playsinline muted autoplay></video></div><button id="take-photo" class="btn" disabled onclick="takeShot()">Ambil foto</button>`:""}
+ ${cameraMessage?`<div class="note" role="status">${cameraMessage}</div>`:""}
+ <input type="file" id="cf" accept="image/*" capture="user" hidden onchange="fromFile(this)"><button class="btn alt" onclick="document.getElementById('cf').click()">Pilih / ambil foto dari perangkat</button>`):""}
+ <button class="btn alt" onclick="closeCam()">Batal</button></div>`;
+ const video=document.getElementById("cv");if(video){const shutter=document.getElementById("take-photo");video.oncanplay=()=>{shutter.disabled=false};video.srcObject=stream}}
+function openCam(kind){if(cam)return;
+ const element=document.createElement("div");element.id="cam";element.className="modal";document.body.appendChild(element);
+ cam={element,kind,coords:null,geoStatus:"",geoMessage:"",openTab:false,stream:null,shot:null,cameraMessage:""};getGeo()}
+async function startCamera(session){try{
+ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+ if(cam!==session){stream.getTracks().forEach(track=>track.stop());return}
+ session.stream=stream;session.cameraMessage="";
+ }catch(error){if(cam!==session)return;session.cameraMessage="Kamera tidak bisa dibuka. Pilih atau ambil foto dari perangkat."}
+ camUI()}
+function takeShot(){const video=document.getElementById("cv");if(!cam?.coords||cam.shot||!video?.videoWidth||!video.videoHeight)return;cam.shot=snap(video,cam);camUI()}
+function fromFile(input){const session=cam,file=input.files[0];if(!session?.coords||!file)return;
+ const image=new Image(),url=URL.createObjectURL(file);
+ image.onload=()=>{URL.revokeObjectURL(url);if(cam!==session||session.shot)return;session.shot=snap(image,session);camUI()};
+ image.onerror=()=>{URL.revokeObjectURL(url);if(cam!==session||session.shot)return;session.cameraMessage="Foto tidak dapat dibuka. Pilih file gambar lain.";camUI()};
+ image.src=url}
+function closeCam(){const session=cam;if(!session)return;cam=null;session.stream?.getTracks().forEach(track=>track.stop());session.element.remove()}
+function useShot(){if(!cam?.coords||!cam.shot)return;const {kind,shot}=cam;if(kind=="masuk"){S.fm=shot.url;S.tin=shot.hm;S.step=1}else{S.fp=shot.url;S.tout=shot.hm;S.step=3}closeCam();save();draw()}
+
+draw();
+</script></body></html>
