@@ -47,7 +47,8 @@ nav.bot button{flex:1;border:0;background:none;color:var(--mu);padding:8px;font-
 .distance{display:inline-flex;gap:4px}.distance button{border:1px solid var(--bd);border-radius:8px;background:var(--bg);cursor:pointer;padding:6px 8px}.distance button[aria-pressed="true"]{border-color:var(--pr);background:var(--prs);color:var(--pr);font-weight:700}.distance button:disabled{cursor:default}
 .fixed-date{margin:4px 0 14px;padding:9px 12px;border-radius:10px;background:var(--prs);color:var(--pr);font-weight:600}.leave-reason{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 12px}
 .transport-dialog{width:min(440px,calc(100% - 32px));max-height:85vh;margin:auto;color:var(--tx)}.transport-dialog::backdrop{background:rgba(0,0,0,.5)}.transport-dialog h2{margin:0 0 8px}.transport-dialog .row{justify-content:flex-start;cursor:pointer}.transport-dialog input{width:auto;margin:0;accent-color:var(--pr)}.transport-dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
-</style></head>
+ .tol-cell{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.tol-cell .tol-btn{width:auto;margin:0;padding:5px 10px;font-size:12px;white-space:nowrap}
+ </style></head>
 <body><div id="app"></div>
 <script>
 const NM=["Aulia Rahman","Nadia Putri","Rizky Maulana","Dewi Lestari","Fajar Nugraha","Siti Nurhaliza","Bagas Pratama","Citra Maharani","Andika Saputra","Putri Ayuningtyas"];
@@ -78,11 +79,16 @@ const canTol=x=>x.a>0&&x.v<1;
 const isTol=(i,m,x)=>canTol(x)&&Boolean(S.tol[tolKey(i,m,x.d)]);
 const val=(i,m,x)=>isTol(i,m,x)?1:x.v;
 const reasonLabel=x=>x.a>=480?"Telat masuk · 0":"Pulang awal · ½ hari";
-function toggleTol(i,d){if(isLocked(S.m))return;const k=tolKey(i,S.m,d);
+const todayTolKey=i=>"hari-"+tgl()+"-"+i;
+function toggleTodayTol(i){const k=todayTolKey(i);
  if(S.tol[k])delete S.tol[k];else S.tol[k]=true;
- save();draw();document.getElementById(`tol-${i}-${d}`)?.focus()}
-function closeModal(focusId){S.modal="";draw();if(focusId)document.getElementById(focusId)?.focus()}
-const tolBtn=(i,s)=>`<button type="button" id="tol-btn-${i}" class="tag ${s.tol?"g":""}" style="border:0;cursor:pointer" aria-haspopup="dialog" onclick="S.modal='tol${i}';draw();document.getElementById('tol-close')?.focus()">${s.tol?s.tol+" hari · ":""}Atur</button>`;
+ save();draw();document.getElementById(`tol-today-${i}`)?.focus()}
+function todayValue(i,p){if(p.st!="WFO"&&p.st!="WFH")return null;
+ return i==0&&S.step==3?nilai(tm(S.tin),tm(S.tout)):tm(p.jam)<480?1:0}
+function todayPayCell(i,p){const v=todayValue(i,p);if(v===null)return"-";if(v==1)return'<span class="tag g">Dihitung</span>';
+ const on=Boolean(S.tol[todayTolKey(i)]),label=v==.5?"Pulang awal · ½ hari":"Telat · tidak dihitung";
+ return `<div class="tol-cell">${on?'<span class="tag g">1 hari · toleransi</span>':`<span class="tag w">${label}</span>`}<button type="button" id="tol-today-${i}" class="btn sm ${on?"alt":""} tol-btn" aria-pressed="${on}" onclick="toggleTodayTol(${i})">${on?"Batalkan toleransi":"Jadikan 1 hari"}</button></div>`}
+const tolCount=s=>s.tol?`<span class="tag g">${s.tol} hari</span>`:"-";
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const cache={};
 function days(i,m){const k=i+"-"+m;if(cache[k])return cache[k];const r=rng(i*97+m*13+7),o=[],n=new Date(2025,m+1,0).getDate();
@@ -140,36 +146,71 @@ function userView(){let b="";const leave=todayLeave();
 function adminView(){const TD=today(),H=TD.filter(x=>x.st=="WFO"||x.st=="WFH"),leave=todayLeave();
  let b=`<div class="side">${[["hari","Hari ini"],["rekap","Rekap bulanan"],["gaji","Rekap gaji"]].map(x=>`<button class="${S.adm==x[0]?'on':''}" onclick="S.adm='${x[0]}';draw()">${x[1]}</button>`).join("")}</div>`;
  if(S.adm=="hari")b+=`<div class="sub">${tgl()}</div><h1>Kehadiran peserta</h1><div class="stats">${[["Hadir",H.length,"hadir"],["WFO",TD.filter(x=>x.st=="WFO").length,"WFO"],["WFH",TD.filter(x=>x.st=="WFH").length,"WFH"],["Belum absen",TD.filter(x=>x.st=="Belum").length,"Belum"]].map(x=>`<button class="stat" onclick="S.modal='${x[2]}';draw()"><b>${x[1]}</b><small>${x[0]} · lihat nama →</small></button>`).join("")}</div>
- <div class="card"><b>Aktivitas hari ini</b><div class="tw"><table><tr><th>Peserta</th><th>Status</th><th>Jam masuk</th><th>Gaji hari ini</th><th>Foto</th></tr>${TD.map((p,index)=>`<tr><td><b>${p.n}</b><br><small style="color:var(--mu)">${p.dv}</small></td><td><span class="tag ${p.st=="Belum"||p.st===SICK_LEAVE?"b":""}">${p.st}</span>${index===0&&leave?'<small id="leave-reason" class="leave-reason" style="display:block;max-width:200px"></small>':""}</td><td>${p.jam}</td><td>${p.st=="WFO"||p.st=="WFH"?(tm(p.jam)<480?'<span class="tag g">Dihitung</span>':'<span class="tag w">Telat · tidak dihitung</span>'):"-"}</td><td>${p.st=="WFO"||p.st=="WFH"?'<button class="tag" style="border:0;cursor:pointer" onclick="S.modal=\'foto'+index+'\';draw()">Lihat foto</button>':"-"}</td></tr>`).join("")}</table></div></div>`;
- if(S.adm=="rekap")b+=`<div class="sw"><h1>Rekap bulanan</h1><div class="f">${msel()}<button class="btn sm" onclick='xl("Rekap-Peserta-${BL[S.m]}-2025.xlsx",[exRek(S.m)])'>⬇ Export bulan ini</button><button class="btn sm alt" onclick='xl("Rekap-Peserta-2025.xlsx",all(exRek))'>⬇ Export Jan–Des</button></div></div><div class="card tw"><table><tr><th>Peserta</th><th>WFO</th><th>WFH</th><th>Izin Sakit</th><th>Hari penuh</th><th>½ hari</th><th>Telat</th><th>Toleransi</th><th>Dihitung</th></tr>${NM.map((n,i)=>{const s=sm(i,S.m);return`<tr><td><b>${n}</b></td><td>${s.wfo}</td><td>${s.wfh}</td><td>${s.skt}</td><td>${s.pen}</td><td>${s.set}</td><td>${s.tdk}</td><td>${tolBtn(i,s)}</td><td><b>${s.dv} hari</b></td></tr>`}).join("")}</table></div><div class="note">Klik <b>Atur</b> pada kolom Toleransi untuk mengubah hari ½ atau telat menjadi 1 hari penuh bagi peserta dengan alasan tertentu.</div>`;
+ <div class="card"><b>Aktivitas hari ini</b><div class="tw"><table><tr><th>Peserta</th><th>Status</th><th>Jam masuk</th><th>Gaji hari ini</th><th>Foto</th></tr>${TD.map((p,index)=>`<tr><td><b>${p.n}</b><br><small style="color:var(--mu)">${p.dv}</small></td><td><span class="tag ${p.st=="Belum"||p.st===SICK_LEAVE?"b":""}">${p.st}</span>${index===0&&leave?'<small id="leave-reason" class="leave-reason" style="display:block;max-width:200px"></small>':""}</td><td>${p.jam}</td><td>${todayPayCell(index,p)}</td><td>${p.st=="WFO"||p.st=="WFH"?'<button class="tag" style="border:0;cursor:pointer" onclick="S.modal=\'foto'+index+'\';draw()">Lihat foto</button>':"-"}</td></tr>`).join("")}</table></div></div><div class="note">Peserta yang telat atau pulang awal dengan alasan tertentu dapat ditoleransi: tekan <b>Jadikan 1 hari</b> agar gaji hari ini tidak dipotong. Tekan <b>Batalkan toleransi</b> untuk mengembalikan.</div>`;
+ if(S.adm=="rekap")b+=`<div class="sw"><h1>Rekap bulanan</h1><div class="f">${msel()}<button class="btn sm" onclick='xl("Rekap-Peserta-${BL[S.m]}-2025.xlsx",[exRek(S.m)])'>⬇ Export bulan ini</button><button class="btn sm alt" onclick='xl("Rekap-Peserta-2025.xlsx",all(exRek))'>⬇ Export Jan–Des</button></div></div><div class="card tw"><table><tr><th>Peserta</th><th>WFO</th><th>WFH</th><th>Izin Sakit</th><th>Hari penuh</th><th>½ hari</th><th>Telat</th><th>Toleransi</th><th>Dihitung</th></tr>${NM.map((n,i)=>{const s=sm(i,S.m);return`<tr><td><b>${n}</b></td><td>${s.wfo}</td><td>${s.wfh}</td><td>${s.skt}</td><td>${s.pen}</td><td>${s.set}</td><td>${s.tdk}</td><td>${tolCount(s)}</td><td><b>${s.dv} hari</b></td></tr>`}).join("")}</table></div><div class="note">Kolom Toleransi menampilkan jumlah hari yang dijadikan 1 hari penuh. Toleransi diatur setiap hari di menu <b>Hari ini</b>.</div>`;
  if(S.adm=="gaji"){const R=NM.map((n,i)=>pay(i,S.m)),L=isLocked(S.m);
   b+=`<div class="sw"><h1>Rekap gaji ${L?'<span class="tag">Terkunci</span>':'<span class="tag w">Draf</span>'}</h1><div class="f">${msel()}<button class="btn sm" onclick='xl("Gaji-${BL[S.m]}-2025.xlsx",[exGaji(S.m)])'>⬇ Export bulan ini</button><button class="btn sm alt" onclick='xl("Gaji-2025.xlsx",all(exGaji))'>⬇ Export Jan–Des</button></div></div>
-  <div class="note"><b>Aturan:</b> masuk sebelum 08:00 dan pulang minimal 17:00 = 1 hari. Pulang sebelum 17:00 = ½ hari (gaji setengah). Masuk 08:00 atau lebih = tidak dihitung. <b>Toleransi</b>: admin dapat mengubah hari ½ atau telat menjadi 1 hari penuh per peserta. <b>Uang kos</b> untuk peserta dengan alamat KTP ≥ 100 km dari kantor.</div>
+  <div class="note"><b>Aturan:</b> masuk sebelum 08:00 dan pulang minimal 17:00 = 1 hari. Pulang sebelum 17:00 = ½ hari (gaji setengah). Masuk 08:00 atau lebih = tidak dihitung. <b>Toleransi</b>: diatur harian di menu <b>Hari ini</b>, mengubah hari ½ atau telat menjadi 1 hari penuh. <b>Uang kos</b> untuk peserta dengan alamat KTP ≥ 100 km dari kantor.</div>
   <div class="f" style="margin-bottom:12px"><label>Tarif/hari <input type="number" style="width:120px" value="${S.tarif}" onchange="S.tarif=+this.value;save();draw()"></label><label>Uang kos/bulan <input type="number" style="width:120px" value="${S.kos}" onchange="S.kos=+this.value;save();draw()"></label><button id="edit-transport" class="btn sm" aria-haspopup="dialog" ${L?"disabled":""} onclick="document.getElementById('transport-dialog').showModal()">+ Uang Transport</button><button class="btn sm alt" ${L?"disabled":""} onclick="sessionLocks.add(S.m);toast('Periode dikunci untuk sesi ini')">Kunci periode</button></div>
   <div class="note">Dalam simulasi, pilihan uang transport, kategori jarak, dan penguncian baru hanya berlaku sampai halaman dimuat ulang.</div>
   <div class="stats payroll-stats"><div class="stat"><small>Total hari dihitung</small><b>${R.reduce((a,r)=>a+r.s.dv,0)}</b></div><div class="stat"><small>Total gaji kehadiran</small><b>${rp(R.reduce((a,r)=>a+r.g,0))}</b></div><div class="stat"><small>Total uang kos</small><b>${rp(R.reduce((a,r)=>a+r.k,0))}</b></div><div class="stat"><small>Total uang transport</small><b>${rp(R.reduce((a,r)=>a+r.transport,0))}</b></div><div class="stat stat-total"><small>Total dibayarkan</small><b>${rp(R.reduce((a,r)=>a+r.t,0))}</b></div></div>
-  <div class="card tw"><table><tr><th>Peserta</th><th>Jarak alamat KTP</th><th>Penuh</th><th>½ hari</th><th>Tdk dihitung</th><th>Toleransi</th><th>Hari dihitung</th><th>Gaji kehadiran</th><th>Uang kos</th><th>Uang transport</th><th>Total</th></tr>${NM.map((n,i)=>{const p=R[i];return`<tr><td><b>${n}</b></td><td>${distanceButtons(i,L)}</td><td>${p.s.pen}</td><td>${p.s.set}</td><td>${p.s.tdk}</td><td>${tolBtn(i,p.s)}</td><td>${p.s.dv}</td><td>${rp(p.g)}</td><td>${p.k?'<span class="tag g">'+rp(p.k)+"</span>":"-"}</td><td>${p.transport?rp(p.transport):"-"}</td><td><b>${rp(p.t)}</b></td></tr>`}).join("")}</table></div>${transportDialog(S.m)}`}
+  <div class="card tw"><table><tr><th>Peserta</th><th>Jarak alamat KTP</th><th>Penuh</th><th>½ hari</th><th>Tdk dihitung</th><th>Toleransi</th><th>Hari dihitung</th><th>Gaji kehadiran</th><th>Uang kos</th><th>Uang transport</th><th>Total</th></tr>${NM.map((n,i)=>{const p=R[i];return`<tr><td><b>${n}</b></td><td>${distanceButtons(i,L)}</td><td>${p.s.pen}</td><td>${p.s.set}</td><td>${p.s.tdk}</td><td>${tolCount(p.s)}</td><td>${p.s.dv}</td><td>${rp(p.g)}</td><td>${p.k?'<span class="tag g">'+rp(p.k)+"</span>":"-"}</td><td>${p.transport?rp(p.transport):"-"}</td><td><b>${rp(p.t)}</b></td></tr>`}).join("")}</table></div>${transportDialog(S.m)}`}
  return `<main>${b}</main>`}
 const ph=()=>(S.fm||S.fp)?`<div class="card"><div class="opts">${S.fm?`<div><label>Foto masuk</label><img alt="Foto masuk" src="${S.fm}" style="width:100%;border-radius:10px"></div>`:""}${S.fp?`<div><label>Foto pulang</label><img alt="Foto pulang" src="${S.fp}" style="width:100%;border-radius:10px"></div>`:""}</div></div>`:"";
-function tolModal(i){const D=days(i,S.m).filter(canTol),L=isLocked(S.m),s=sm(i,S.m),back=`tol-btn-${i}`;
- return `<div class="modal" onclick="closeModal('${back}')" onkeydown="if(event.key==='Escape')closeModal('${back}')"><div class="card" role="dialog" aria-modal="true" aria-labelledby="tol-title" onclick="event.stopPropagation()"><h3 id="tol-title" style="margin:0 0 4px">Toleransi · ${NM[i]}</h3><small style="color:var(--mu)">${BL[S.m]} 2025 · ${s.dv} hari dihitung</small>
- <div class="note" style="margin-top:10px">${L?"Periode ini sudah dikunci, toleransi tidak dapat diubah.":"Tekan <b>Jadikan 1 hari</b> untuk hari yang ditoleransi agar gaji tidak dipotong. Tekan lagi untuk membatalkan."}</div>
- ${D.map(x=>{const on=isTol(i,S.m,x);return`<div class="row"><div><b>${x.d} ${BL[S.m]}</b> · ${x.w}<br><small style="color:var(--mu)">${mm(x.a)} - ${mm(x.b)} · ${reasonLabel(x)}</small></div><button type="button" id="tol-${i}-${x.d}" class="btn sm ${on?"":"alt"}" style="width:auto;margin:0;white-space:nowrap" aria-pressed="${on}" ${L?"disabled":""} onclick="toggleTol(${i},${x.d})">${on?"✓ 1 hari penuh":"Jadikan 1 hari"}</button></div>`}).join("")||"<p>Tidak ada hari ½ atau telat pada bulan ini.</p>"}
- <button type="button" id="tol-close" class="btn alt" onclick="closeModal('${back}')">Selesai</button></div></div>`}
-function modal(){if(!S.modal)return"";if(S.modal.startsWith("tol"))return tolModal(+S.modal.slice(3));if(S.modal.startsWith("foto")){const i=+S.modal.slice(4),p=today()[i],real=i==0&&S.fm,img=real?S.fm:sample(i,p.jam,p.st);return `<div class="modal" onclick="S.modal='';draw()"><div class="card" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px">Foto absen masuk · ${NM[i]}</h3><img alt="Foto absen" src="${img}" style="width:100%;border-radius:10px">${i==0&&S.fp?`<label>Foto pulang</label><img alt="Foto pulang" src="${S.fp}" style="width:100%;border-radius:10px">`:""}${real?"":'<div class="note" style="margin-top:10px">Foto contoh untuk data simulasi.</div>'}<button class="btn alt" onclick="S.modal='';draw()">Tutup</button></div></div>`}const TD=today(),k=S.modal,L=TD.filter(x=>k=="hadir"?x.st=="WFO"||x.st=="WFH":x.st==k),t={hadir:"yang sudah hadir",WFO:"hadir WFO",WFH:"hadir WFH",Belum:"belum absen"}[k];
+function modal(){if(!S.modal)return"";if(S.modal.startsWith("foto")){const i=+S.modal.slice(4),p=today()[i],real=i==0&&S.fm,img=real?S.fm:sample(i,p.jam,p.st);return `<div class="modal" onclick="S.modal='';draw()"><div class="card" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px">Foto absen masuk · ${NM[i]}</h3><img alt="Foto absen" src="${img}" style="width:100%;border-radius:10px">${i==0&&S.fp?`<label>Foto pulang</label><img alt="Foto pulang" src="${S.fp}" style="width:100%;border-radius:10px">`:""}${real?"":'<div class="note" style="margin-top:10px">Foto contoh untuk data simulasi.</div>'}<button class="btn alt" onclick="S.modal='';draw()">Tutup</button></div></div>`}const TD=today(),k=S.modal,L=TD.filter(x=>k=="hadir"?x.st=="WFO"||x.st=="WFH":x.st==k),t={hadir:"yang sudah hadir",WFO:"hadir WFO",WFH:"hadir WFH",Belum:"belum absen"}[k];
  return `<div class="modal" onclick="S.modal='';draw()"><div class="card" onclick="event.stopPropagation()"><h3 style="margin:0 0 4px">${L.length} peserta ${t}</h3><small style="color:var(--mu)">Per ${tgl()}</small>${L.map(p=>`<div class="row"><div><b>${p.n}</b><br><small style="color:var(--mu)">${p.dv}</small></div><span class="tag ${p.st=="Belum"?"b":""}">${p.st=="Belum"?"Belum absen":p.st+" · "+p.jam}</span></div>`).join("")||"<p>Tidak ada.</p>"}<button class="btn alt" onclick="S.modal='';draw()">Tutup</button></div></div>`}
 function draw(){$(hdr()+(S.role=="user"?userView():adminView())+modal()+(S.toast?`<div class="toast" role="status">${S.toast}</div>`:""));document.body.className=S.role=="admin"?"adm":"";
  const logbook=document.getElementById("logbook-summary");if(logbook)logbook.textContent=S.log||"-";
  const reason=document.getElementById("leave-reason");if(reason)reason.textContent=todayLeave()?.reason||""}
 const sp={};
-function sample(i,jam,st){const k=i+jam;if(sp[k])return sp[k];const c=document.createElement("canvas");c.width=480;c.height=600;const x=c.getContext("2d"),h=(i*47)%360;
- const g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,"hsl("+h+",35%,70%)");g.addColorStop(1,"hsl("+h+",40%,40%)");x.fillStyle=g;x.fillRect(0,0,480,600);
- x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(240,230,80,0,7);x.fill();x.beginPath();x.ellipse(240,470,150,130,0,0,7);x.fill();
- const g2=x.createLinearGradient(0,430,0,600);g2.addColorStop(0,"rgba(0,0,0,0)");g2.addColorStop(1,"rgba(0,0,0,.8)");x.fillStyle=g2;x.fillRect(0,430,480,170);
- x.fillStyle="#fff";x.font="700 40px system-ui,sans-serif";x.fillText(jam+":00 WIB",16,508);x.font="500 15px system-ui,sans-serif";x.fillText(tgl(),16,532);
- x.fillText("📍 "+(st=="WFO"?"WFO · Kantor Pusat Pelindo":"WFH")+" · contoh",16,554);x.font="700 15px system-ui,sans-serif";x.fillText(NM[i]+" · Absen Masuk",16,578);
+const OFFICE={title:"Medan, Sumatera Utara, Indonesia",addr:"Jl Raya Pelabuhan, Medan Belawan, Medan, Sumatera Utara 20412, Indonesia",lat:3.781819,lon:98.688635};
+const weekdayFormat=new Intl.DateTimeFormat("id-ID",{weekday:"long"});
+function stampDate(n,hh,mi){const p=v=>String(v).padStart(2,"0"),o=-n.getTimezoneOffset(),ao=Math.abs(o);
+ return `${weekdayFormat.format(n)}, ${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()} ${p(hh%12||12)}:${p(mi)} ${hh>=12?"PM":"AM"} GMT${o<0?"-":"+"}${p(Math.floor(ao/60))}.${p(ao%60)}`}
+function roundRect(x,X,Y,W,H,r){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H)}
+function wrapLines(x,text,max,limit){const words=text.split(" "),out=[];let line="";
+ for(const word of words){const t=line?line+" "+word:word;if(x.measureText(t).width>max&&line){out.push(line);line=word}else line=t}
+ if(line)out.push(line);return out.length>limit?out.slice(0,limit-1).concat(out.slice(limit-1).join(" ")):out}
+function drawPin(x,cx,cy,s){x.fillStyle="#e5322d";x.beginPath();x.arc(cx,cy-s*1.1,s*.75,Math.PI*.85,Math.PI*2.15);x.lineTo(cx,cy);x.closePath();x.fill();
+ x.fillStyle="#7f1d1d";x.beginPath();x.arc(cx,cy-s*1.15,s*.28,0,7);x.fill()}
+function drawStamp(x,w,h,info){const k=Math.min(w,h*1.1)/960,m=14*k,box=Math.min(210*k,w*.24),Y=h-m-box,font="system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+ x.save();roundRect(x,m,Y,box,box,8*k);x.clip();
+ if(info.map)x.drawImage(info.map,m,Y,box,box);else{x.fillStyle="#6b7b6a";x.fillRect(m,Y,box,box);x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=3*k;
+  for(let q=1;q<4;q++){x.beginPath();x.moveTo(m+box*q/4,Y);x.lineTo(m+box*q/4-box*.15,Y+box);x.stroke();x.beginPath();x.moveTo(m,Y+box*q/4);x.lineTo(m+box,Y+box*q/4+box*.1);x.stroke()}}
+ x.restore();drawPin(x,m+box/2,Y+box/2+16*k,22*k);
+ const PX=m+box+10*k,PW=w-m-PX,tx=PX+18*k,tw=PW-36*k;
+ x.fillStyle="rgba(40,40,40,.62)";roundRect(x,PX,Y,PW,box,10*k);x.fill();
+ x.font=`600 ${20*k}px ${font}`;const badge=info.badge,bw=x.measureText(badge).width+64*k,bh=44*k,bx=w-m-bw,by=Y-bh-8*k;
+ x.fillStyle="rgba(40,40,40,.62)";roundRect(x,bx,by,bw,bh,8*k);x.fill();
+ const ig=x.createLinearGradient(bx+10*k,by+8*k,bx+38*k,by+36*k);ig.addColorStop(0,"#1aa3dd");ig.addColorStop(1,"#0b4f9c");x.fillStyle=ig;roundRect(x,bx+10*k,by+8*k,28*k,28*k,6*k);x.fill();
+ x.fillStyle="#fff";drawPin(x,bx+24*k,by+30*k,10*k);x.fillStyle="#fff";x.textBaseline="middle";x.fillText(badge,bx+48*k,by+bh/2);x.textBaseline="alphabetic";
+ x.font=`500 ${30*k}px ${font}`;x.fillStyle="#fff";const title=info.title,titleW=Math.min(x.measureText(title).width,tw-44*k);x.fillText(title,tx,Y+44*k,tw-44*k);
+ const fx=tx+titleW+12*k,fy=Y+22*k;x.fillStyle="#e11d2a";x.fillRect(fx,fy,30*k,10*k);x.fillStyle="#fff";x.fillRect(fx,fy+10*k,30*k,10*k);
+ x.font=`400 ${21*k}px ${font}`;x.fillStyle="#fff";
+ const lines=wrapLines(x,info.addr,tw,2).concat([`Lat ${info.lat.toFixed(6)}, Long ${info.lon.toFixed(6)}`,info.date,"Note : "+info.note]);
+ const step=(box-62*k)/lines.length;lines.forEach((t,j)=>x.fillText(t,tx,Y+62*k+step*(j+.75),tw))}
+function sample(i,jam,st){const k=i+jam;if(sp[k])return sp[k];const W=720,H=900,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),h=(i*47)%360;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"hsl("+h+",35%,70%)");g.addColorStop(1,"hsl("+h+",40%,40%)");x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(W/2,300,120,0,7);x.fill();x.beginPath();x.ellipse(W/2,690,220,190,0,0,7);x.fill();
+ const [hh,mi]=jam.split(":").map(Number),wfo=st=="WFO",d=i*.0007;
+ drawStamp(x,W,H,{badge:"Pelindo Absensi",title:OFFICE.title,addr:wfo?OFFICE.addr:"Alamat rumah peserta (contoh), Medan, Sumatera Utara, Indonesia",lat:OFFICE.lat+(wfo?0:.03+d),lon:OFFICE.lon-(wfo?0:.05+d),date:stampDate(new Date(),hh,mi),note:`Absen Masuk · ${NM[i]} · ${st} · contoh`,map:null});
  return sp[k]=c.toDataURL("image/jpeg",.8)}
+function loadTile(url){return new Promise(resolve=>{const img=new Image();img.crossOrigin="anonymous";const t=setTimeout(()=>resolve(null),8000);
+ img.onload=()=>{clearTimeout(t);resolve(img)};img.onerror=()=>{clearTimeout(t);resolve(null)};img.src=url})}
+async function mapThumb(lat,lon){const z=17,n=2**z,fx=(lon+180)/360*n,r=lat*Math.PI/180,fy=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy),ox=(fx-tx)*256,oy=(fy-ty)*256;
+ const jobs=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push(loadTile(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty+dy}/${tx+dx}`).then(img=>({img,dx,dy})));
+ const tiles=await Promise.all(jobs);if(!tiles.find(t=>!t.dx&&!t.dy)?.img)return null;
+ const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle="#6b7b6a";x.fillRect(0,0,256,256);
+ tiles.forEach(t=>{if(t.img)x.drawImage(t.img,(t.dx+1)*256-(128+ox),(t.dy+1)*256-(128+oy))});return c}
+async function reverseGeocode(lat,lon){const res=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=id&lat=${lat}&lon=${lon}`,{signal:AbortSignal.timeout?.(8000)});
+ if(!res.ok)throw new Error("geocode");const a=(await res.json()).address||{};
+ const city=a.city||a.town||a.county||a.regency||a.municipality||a.village||"",uniq=list=>list.filter((v,j,arr)=>v&&arr.indexOf(v)===j);
+ const title=uniq([city,a.state,a.country]).join(", ");
+ const addr=uniq([a.road,a.neighbourhood||a.hamlet,a.suburb||a.village||a.city_district,city,a.state?(a.state+(a.postcode?" "+a.postcode:"")):a.postcode,a.country]).join(", ");
+ return title?{title,addr:addr||title}:null}
+async function fetchPlace(coords){const [geo,map]=await Promise.all([reverseGeocode(coords.latitude,coords.longitude).catch(()=>null),mapThumb(coords.latitude,coords.longitude).catch(()=>null)]);return{geo,map}}
 let cam=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gtxt=coords=>coords.latitude.toFixed(5)+", "+coords.longitude.toFixed(5)+" (±"+Math.round(coords.accuracy)+" m)";
 function getGeo(){const session=cam;if(!session||session.coords||session.geoStatus==="loading")return;
  const fail=(message,openTab=false)=>{if(cam!==session)return;session.geoStatus="error";session.geoMessage=message;session.openTab=openTab;camUI()};
@@ -180,7 +221,9 @@ function getGeo(){const session=cam;if(!session||session.coords||session.geoStat
  session.geoStatus="loading";session.geoMessage="Mencari lokasi perangkat… Pilih Izinkan jika browser meminta akses lokasi.";session.openTab=false;camUI();
  const request=highAccuracy=>navigator.geolocation.getCurrentPosition(position=>{
   if(cam!==session)return;
-  session.coords=position.coords;session.geoStatus="ready";session.cameraMessage="Membuka kamera…";camUI();startCamera(session);
+  session.coords=position.coords;session.geoStatus="ready";session.cameraMessage="Membuka kamera…";
+  session.place=fetchPlace(position.coords).then(place=>{if(cam===session){session.placeInfo=place;camUI()}return place});
+  camUI();startCamera(session);
  },error=>{
   if(cam!==session)return;
   if(error.code===1){fail("Izin lokasi ditolak atau diblokir. Izinkan Lokasi di pengaturan situs browser, lalu coba lagi.",framed);return}
@@ -188,20 +231,17 @@ function getGeo(){const session=cam;if(!session||session.coords||session.geoStat
   fail(error.code===3?"Pencarian lokasi terlalu lama. Pastikan layanan lokasi perangkat aktif, lalu coba lagi.":"Lokasi perangkat tidak ditemukan. Aktifkan layanan lokasi, periksa koneksi, lalu coba lagi.",framed);
  },{timeout:highAccuracy?12000:10000,maximumAge:0,enableHighAccuracy:highAccuracy});
  request(true)}
-function snap(src,session){const w0=src.videoWidth||src.naturalWidth,h0=src.videoHeight||src.naturalHeight,sc=Math.min(1,960/w0),w=Math.round(w0*sc),h=Math.round(h0*sc);
+async function snap(src,session){const w0=src.videoWidth||src.naturalWidth,h0=src.videoHeight||src.naturalHeight,sc=Math.min(1,960/Math.max(w0,h0)),w=Math.round(w0*sc),h=Math.round(h0*sc);
  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0,w,h);
- const sim=session.kind=="masuk"?S.sim:S.simOut,n=new Date();let hh=n.getHours(),mi=n.getMinutes();const ss=n.getSeconds();if(sim){const q=sim.split(":");hh=+q[0];mi=+q[1]}
- const hm=String(hh).padStart(2,"0")+":"+String(mi).padStart(2,"0"),k=w/480,g=x.createLinearGradient(0,h-170*k,0,h);
- g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.8)");x.fillStyle=g;x.fillRect(0,h-170*k,w,170*k);
- x.fillStyle="#fff";x.font="700 "+40*k+"px system-ui,sans-serif";x.fillText(hm+":"+String(ss).padStart(2,"0")+" WIB",16*k,h-92*k);
- x.font="500 "+15*k+"px system-ui,sans-serif";x.fillText(tgl(),16*k,h-68*k);
- x.fillText("📍 "+(S.loc=="WFO"?"WFO · Kantor Pusat Pelindo":"WFH")+" · "+gtxt(session.coords),16*k,h-46*k,w-32*k);
- x.font="700 "+15*k+"px system-ui,sans-serif";x.fillText(NM[0]+" · Absen "+(session.kind=="masuk"?"Masuk":"Pulang"),16*k,h-22*k);
+ const sim=session.kind=="masuk"?S.sim:S.simOut,n=new Date();let hh=n.getHours(),mi=n.getMinutes();if(sim){const q=sim.split(":");hh=+q[0];mi=+q[1]}
+ const hm=String(hh).padStart(2,"0")+":"+String(mi).padStart(2,"0"),place=await session.place,co=session.coords,geo=place?.geo;
+ const fallback=`Lokasi ${S.loc=="WFO"?"WFO":"WFH"} (alamat tidak tersedia, akurasi ±${Math.round(co.accuracy)} m)`;
+ drawStamp(x,w,h,{badge:"Pelindo Absensi",title:geo?.title||(S.loc=="WFO"?"Absen WFO":"Absen WFH"),addr:geo?.addr||fallback,lat:co.latitude,lon:co.longitude,date:stampDate(n,hh,mi),note:`Absen ${session.kind=="masuk"?"Masuk":"Pulang"} · ${NM[0]} · ${S.loc}`,map:place?.map||null});
  return{url:c.toDataURL("image/jpeg",.85),hm}}
 function camUI(){if(!cam)return;
  const {element,kind,coords,geoStatus,geoMessage,openTab,stream,shot,cameraMessage}=cam;
  element.innerHTML=`<div class="card"><b>Absen ${kind} · foto + lokasi + waktu</b>
- <div class="note cam-status" role="${geoStatus==="error"?"alert":"status"}">${coords?"Lokasi ditemukan: "+gtxt(coords):geoMessage}${openTab?`<br><a href="./" target="_blank" rel="noopener">Buka aplikasi di tab baru</a>`:""}</div>
+ <div class="note cam-status" role="${geoStatus==="error"?"alert":"status"}">${coords?"Lokasi ditemukan: "+(cam.placeInfo?.geo?.addr?esc(cam.placeInfo.geo.addr)+"<br>":"")+gtxt(coords):geoMessage}${openTab?`<br><a href="./" target="_blank" rel="noopener">Buka aplikasi di tab baru</a>`:""}</div>
  ${geoStatus==="error"?`<button class="btn" onclick="getGeo()">Coba lagi lokasi</button>`:""}
  ${coords?(shot?`<div class="cam-media"><img alt="Hasil foto absen" src="${shot.url}"></div><button class="btn" onclick="useShot()">Gunakan foto & simpan absen</button><button class="btn alt" onclick="cam.shot=null;camUI()">Ulangi foto</button>`:
  `${stream?`<div class="cam-media"><video id="cv" playsinline muted autoplay></video></div><button id="take-photo" class="btn" disabled onclick="takeShot()">Ambil foto</button>`:""}
@@ -218,10 +258,13 @@ async function startCamera(session){try{
  session.stream=stream;session.cameraMessage="";
  }catch(error){if(cam!==session)return;session.cameraMessage="Kamera tidak bisa dibuka. Pilih atau ambil foto dari perangkat."}
  camUI()}
-function takeShot(){const video=document.getElementById("cv");if(!cam?.coords||cam.shot||!video?.videoWidth||!video.videoHeight)return;cam.shot=snap(video,cam);camUI()}
+async function takeShot(){const session=cam,video=document.getElementById("cv");if(!session?.coords||session.shot||session.busy||!video?.videoWidth||!video.videoHeight)return;
+ session.busy=true;const shutter=document.getElementById("take-photo");if(shutter){shutter.disabled=true;shutter.textContent="Menyiapkan stempel lokasi…"}
+ const shot=await snap(video,session);session.busy=false;if(cam!==session||session.shot)return;session.shot=shot;camUI()}
 function fromFile(input){const session=cam,file=input.files[0];if(!session?.coords||!file)return;
  const image=new Image(),url=URL.createObjectURL(file);
- image.onload=()=>{URL.revokeObjectURL(url);if(cam!==session||session.shot)return;session.shot=snap(image,session);camUI()};
+ image.onload=async()=>{URL.revokeObjectURL(url);if(cam!==session||session.shot||session.busy)return;session.busy=true;session.cameraMessage="Menyiapkan stempel lokasi…";camUI();
+  const shot=await snap(image,session);session.busy=false;if(cam!==session||session.shot)return;session.cameraMessage="";session.shot=shot;camUI()};
  image.onerror=()=>{URL.revokeObjectURL(url);if(cam!==session||session.shot)return;session.cameraMessage="Foto tidak dapat dibuka. Pilih file gambar lain.";camUI()};
  image.src=url}
 function closeCam(){const session=cam;if(!session)return;cam=null;session.stream?.getTracks().forEach(track=>track.stop());session.element.remove()}
